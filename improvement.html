@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Improvement</title>
+
+    <!-- Bootstrap CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <!-- PDF.js, Mammoth.js & html2pdf -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.14.305/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: url('bg.jpg') no-repeat center center/cover;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            position: relative;
+            text-align: center;
+            padding: 100px 0;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: -1;
+        }
+
+        .navbar {
+            position: fixed;
+            width: 100%;
+            top: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            padding: 15px 0;
+            z-index: 100;
+        }
+
+        .navbar .navbar-brand img {
+            height: 50px;
+        }
+
+        .main-container {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            width: 90%;
+            max-width: 1200px;
+            flex-wrap: wrap;
+            padding-top: 20px;
+        }
+
+        .content-box {
+            flex: 1;
+            max-width: 500px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .form-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            margin-top: 20px;
+        }
+
+        .btn-primary {
+            background-color: #007BFF;
+            border: none;
+            transition: 0.3s ease-in-out;
+        }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+            transform: scale(1.05);
+        }
+
+        .btn-success {
+            background-color: #28a745;
+            border: none;
+            transition: 0.3s ease-in-out;
+        }
+
+        .btn-success:hover {
+            background-color: #218838;
+            transform: scale(1.05);
+        }
+
+        #result, #coverLetterResult {
+            font-size: 18px;
+            margin-top: 10px;
+            text-align: left;
+            color: black;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 10px;
+            min-height: 50px;
+            display: none;
+        }
+
+        #coverLetterContent {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            color: black;
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        /* Tabs */
+        .nav-tabs {
+            border-bottom: 0;
+            margin-bottom: 15px;
+        }
+
+        .nav-tabs .nav-link {
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            margin-right: 5px;
+            transition: all 0.3s;
+        }
+
+        .nav-tabs .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-tabs .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .tab-content {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        /* Loading Animation */
+        .loader-container {
+            display: none;
+            margin-top: 15px;
+        }
+
+        .loader {
+            width: 48px;
+            height: 48px;
+            border: 5px solid #FFF;
+            border-bottom-color: #007BFF;
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+        }
+
+        @keyframes rotation {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Responsive: Stack content & form on smaller screens */
+        @media (max-width: 991px) {
+            .main-container {
+                flex-direction: column;
+                text-align: center;
+                align-items: center;
+            }
+
+            .form-container {
+                max-width: 90%;
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay"></div>
+
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <img src="logo1.png" alt="Logo">
+            </a>
+        </div>
+    </nav>
+
+    <div class="container main-container">
+        <div class="content-box">
+            <h1>Improve Your Resume</h1>
+            <p>Upload your resume and get AI-powered suggestions on missing skills, formatting, and keywords. Generate customized cover letters instantly!</p>
+        </div>
+
+        <div class="form-container">
+            <ul class="nav nav-tabs" id="myTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="resume-tab" data-bs-toggle="tab" data-bs-target="#resume" type="button" role="tab" aria-controls="resume" aria-selected="true">Resume Analysis</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="cover-tab" data-bs-toggle="tab" data-bs-target="#cover" type="button" role="tab" aria-controls="cover" aria-selected="false">Cover Letter</button>
+                </li>
+            </ul>
+            
+            <div class="tab-content" id="myTabContent">
+                <!-- Resume Analysis Tab -->
+                <div class="tab-pane fade show active" id="resume" role="tabpanel" aria-labelledby="resume-tab">
+                    <h2 class="mb-3">Upload Your Resume</h2>
+                    <input type="file" id="resumeFile" accept=".pdf, .docx" class="form-control">
+                    <button class="btn btn-primary mt-3 w-100" id="analyzeBtn" onclick="analyzeResume()">Analyze Resume</button>
+                    
+                    <!-- Loading Animation for Resume Analysis -->
+                    <div class="loader-container" id="loaderContainer">
+                        <span class="loader"></span>
+                        <p>Analyzing your resume...</p>
+                    </div>
+                    
+                    <div id="result" class="mt-3"></div>
+                </div>
+                
+                <!-- Cover Letter Tab -->
+                <div class="tab-pane fade" id="cover" role="tabpanel" aria-labelledby="cover-tab">
+                    <h2 class="mb-3">Generate Cover Letter</h2>
+                    <div class="form-group">
+                        <input type="text" id="jobTitle" placeholder="Job Title" class="form-control mb-2">
+                        <input type="text" id="companyName" placeholder="Company Name" class="form-control mb-2">
+                        <textarea id="keySkills" placeholder="Key Skills (comma separated)" class="form-control mb-2" rows="3"></textarea>
+                        <textarea id="jobDescription" placeholder="Brief Job Description" class="form-control mb-2" rows="3"></textarea>
+                    </div>
+                    <button class="btn btn-primary mt-3 w-100" id="generateBtn" onclick="generateCoverLetter()">Generate Cover Letter</button>
+                    
+                    <!-- Loading Animation for Cover Letter -->
+                    <div class="loader-container" id="coverLetterLoader">
+                        <span class="loader"></span>
+                        <p>Generating your cover letter...</p>
+                    </div>
+                    
+                    <div id="coverLetterResult" class="mt-3"></div>
+                    
+                    <!-- Cover Letter Content (For PDF Download) -->
+                    <div id="coverLetterContent">
+                        <div id="letterHeader">
+                            <p id="currentDate"></p>
+                            <p id="recipientInfo"></p>
+                        </div>
+                        <div id="letterBody"></div>
+                        <div id="letterClosing">
+                            <p>Sincerely,</p>
+                            <p>Your Name</p>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-success mt-3 w-100" id="downloadBtn" onclick="downloadCoverLetter()" style="display:none;">Download Cover Letter</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Global variable to store resume text
+        let resumeText = "";
+        
+        function analyzeResume() {
+            const fileInput = document.getElementById("resumeFile");
+            if (!fileInput.files.length) {
+                alert("Please upload a resume file.");
+                return;
+            }
+
+            // Show loader and hide result
+            document.getElementById("loaderContainer").style.display = "block";
+            document.getElementById("result").style.display = "none";
+            document.getElementById("analyzeBtn").disabled = true;
+
+            const file = fileInput.files[0];
+            const fileType = file.name.split('.').pop().toLowerCase();
+
+            if (fileType === "pdf") {
+                extractTextFromPDF(file);
+            } else if (fileType === "docx") {
+                extractTextFromWord(file);
+            } else {
+                alert("Invalid file format. Upload PDF or DOCX only.");
+                document.getElementById("loaderContainer").style.display = "none";
+                document.getElementById("analyzeBtn").disabled = false;
+            }
+        }
+
+        function extractTextFromPDF(file) {
+            const reader = new FileReader();
+            reader.onload = function () {
+                const typedarray = new Uint8Array(this.result);
+                pdfjsLib.getDocument(typedarray).promise.then(pdf => {
+                    let textContent = "";
+                    const promises = [];
+
+                    for (let i = 1; i <= pdf.numPages; i++) {
+                        promises.push(pdf.getPage(i).then(page => {
+                            return page.getTextContent().then(content => {
+                                textContent += content.items.map(item => item.str).join(" ") + " ";
+                            });
+                        }));
+                    }
+
+                    Promise.all(promises).then(() => {
+                        resumeText = textContent; // Store for cover letter generation
+                        // Simulate processing time
+                        setTimeout(() => generateSuggestions(textContent), 1500);
+                    });
+                });
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function extractTextFromWord(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                mammoth.extractRawText({arrayBuffer: e.target.result})
+                    .then(result => {
+                        resumeText = result.value; // Store for cover letter generation
+                        // Simulate processing time
+                        setTimeout(() => generateSuggestions(result.value), 1500);
+                    });
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function generateSuggestions(text) {
+            let suggestions = [];
+
+            // Check for missing skills
+            const requiredSkills = ["Python", "Java", "SQL", "Machine Learning", "AI", "JavaScript"];
+            const foundSkills = requiredSkills.filter(skill => text.toLowerCase().includes(skill.toLowerCase()));
+            const missingSkills = requiredSkills.filter(skill => !foundSkills.includes(skill));
+
+            if (missingSkills.length > 0) {
+                suggestions.push(`<b>Missing Skills:</b> Consider learning: ${missingSkills.join(", ")}.`);
+            }
+
+            // Check for formatting issues
+            if (!text.includes("Education") || !text.includes("Experience") || !text.includes("Skills")) {
+                suggestions.push("<b>Formatting Issue:</b> Ensure your resume has clearly defined sections (Education, Experience, Skills).");
+            }
+
+            // Check for keyword optimization
+            if (!text.toLowerCase().includes("teamwork") || !text.toLowerCase().includes("leadership")) {
+                suggestions.push("<b>Keyword Optimization:</b> Add strong action words like 'teamwork', 'leadership', and 'problem-solving' to stand out.");
+            }
+
+            // Hide loader
+            document.getElementById("loaderContainer").style.display = "none";
+            document.getElementById("analyzeBtn").disabled = false;
+            
+            // Display results with typing animation
+            const resultDiv = document.getElementById("result");
+            resultDiv.style.display = "block";
+            resultDiv.innerHTML = "";
+            
+            if (suggestions.length > 0) {
+                typeText(suggestions.join("<br><br>"), resultDiv);
+            } else {
+                typeText("Your resume looks great!", resultDiv);
+            }
+        }
+        
+        // Generate Cover Letter
+        function generateCoverLetter() {
+            const jobTitle = document.getElementById("jobTitle").value;
+            const companyName = document.getElementById("companyName").value;
+            const keySkills = document.getElementById("keySkills").value;
+            const jobDescription = document.getElementById("jobDescription").value;
+            
+            if (!jobTitle || !companyName) {
+                alert("Please enter at least the job title and company name.");
+                return;
+            }
+            
+            // Show loader and hide previous results
+            document.getElementById("coverLetterLoader").style.display = "block";
+            document.getElementById("coverLetterResult").style.display = "none";
+            document.getElementById("coverLetterContent").style.display = "none";
+            document.getElementById("downloadBtn").style.display = "none";
+            document.getElementById("generateBtn").disabled = true;
+            
+            // Extract skills from resume if available
+            let extractedSkills = [];
+            if (resumeText) {
+                const skillKeywords = ["Python", "Java", "JavaScript", "SQL", "Project Management", 
+                    "Leadership", "Communication", "Teamwork", "Problem Solving", "Data Analysis", 
+                    "Machine Learning", "AI", "Marketing", "Sales", "Customer Service"];
+                
+                extractedSkills = skillKeywords.filter(skill => 
+                    resumeText.toLowerCase().includes(skill.toLowerCase())
+                );
+            }
+            
+            // Combine extracted skills with entered skills
+            const allSkills = [...extractedSkills];
+            if (keySkills) {
+                const enteredSkills = keySkills.split(',').map(s => s.trim());
+                enteredSkills.forEach(skill => {
+                    if (!allSkills.includes(skill)) {
+                        allSkills.push(skill);
+                    }
+                });
+            }
+            
+            // Generate cover letter after simulated delay
+            setTimeout(() => {
+                const today = new Date().toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+                
+                // Create cover letter content
+                const letterContent = createCoverLetter(today, companyName, jobTitle, allSkills, jobDescription);
+                
+                // Prepare for display and PDF
+                document.getElementById("currentDate").innerHTML = today;
+                document.getElementById("recipientInfo").innerHTML = `${companyName}<br>Hiring Manager<br>${companyName}`;
+                document.getElementById("letterBody").innerHTML = letterContent;
+                
+                // Show success message with typing animation
+                const resultDiv = document.getElementById("coverLetterResult");
+                resultDiv.style.display = "block";
+                resultDiv.innerHTML = "";
+                typeText("Your cover letter has been generated successfully! Review it and click the download button below.", resultDiv);
+                
+                // Show cover letter content and download button
+                document.getElementById("coverLetterContent").style.display = "block";
+                document.getElementById("downloadBtn").style.display = "block";
+                
+                // Hide loader
+                document.getElementById("coverLetterLoader").style.display = "none";
+                document.getElementById("generateBtn").disabled = false;
+            }, 2000);
+        }
+        
+        // Create cover letter content
+        function createCoverLetter(date, company, position, skills, jobDesc) {
+            let skillsSection = "";
+            if (skills.length > 0) {
+                skillsSection = `<p>My key qualifications that align with this position include:</p>
+                <ul>`;
+                skills.slice(0, 5).forEach(skill => {
+                    skillsSection += `<li>${skill}</li>`;
+                });
+                skillsSection += `</ul>`;
+            }
+            
+            let jobSpecificParagraph = "";
+            if (jobDesc) {
+                jobSpecificParagraph = `<p>From your job description, I understand you're looking for someone with expertise in ${jobDesc}. Throughout my career, I've developed strong capabilities in these areas, allowing me to deliver exceptional results consistently.</p>`;
+            }
+            
+            return `<p>Dear Hiring Manager,</p>
+
+            <p>I am writing to express my interest in the ${position} position at ${company}. With my background and skills, I believe I would be a valuable addition to your team.</p>
+            
+            ${skillsSection}
+            
+            ${jobSpecificParagraph}
+            
+            <p>I am particularly drawn to ${company} because of its reputation for innovation and excellence in the industry. I am confident that my experience and passion for the field would allow me to make significant contributions to your team.</p>
+            
+            <p>I welcome the opportunity to discuss how my background, skills, and achievements would be beneficial to your organization. Thank you for considering my application.</p>`;
+        }
+        
+        // Download cover letter as PDF
+        function downloadCoverLetter() {
+            const element = document.getElementById("coverLetterContent");
+            const companyName = document.getElementById("companyName").value;
+            const jobTitle = document.getElementById("jobTitle").value;
+            
+            const filename = `Cover_Letter_${companyName}_${jobTitle}.pdf`.replace(/\s+/g, '_');
+            
+            const opt = {
+                margin: 1,
+                filename: filename,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+            
+            // Generate PDF
+            html2pdf().set(opt).from(element).save();
+        }
+        
+        // Typing animation function
+        function typeText(text, element) {
+            let htmlContent = "";
+            let plainContent = text.replace(/<[^>]*>/g, '');
+            let htmlParts = text.split(/(<[^>]*>)/g);
+            let htmlIndex = 0;
+            let currentHtml = "";
+            
+            function typeNextChar() {
+                if (htmlIndex < htmlParts.length) {
+                    let part = htmlParts[htmlIndex];
+                    
+                    // If this is an HTML tag, add it as is
+                    if (part.startsWith('<') && part.endsWith('>')) {
+                        currentHtml += part;
+                        htmlIndex++;
+                        typeNextChar();
+                    } 
+                    // Otherwise it's text content, type it character by character
+                    else if (part.length > 0) {
+                        currentHtml += part.charAt(0);
+                        htmlParts[htmlIndex] = part.substring(1);
+                        element.innerHTML = currentHtml;
+                        
+                        setTimeout(typeNextChar, 10);
+                    } 
+                    // Empty string, move to next part
+                    else {
+                        htmlIndex++;
+                        typeNextChar();
+                    }
+                }
+            }
+            
+            typeNextChar();
+        }
+    </script>
+
+</body>
+</html>
